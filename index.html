@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Impedisce ai motori di ricerca di indicizzare la pagina -->
+    <meta name="robots" content="noindex, nofollow">
+    <title> 🎄Regalo natale🎄</title>
+    <!-- Caricamento di Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font pulito Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Stili base minimalisti e puliti */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+            background-color: #FFFFFF;
+            color: #111827;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Effetto Sticker ritagliato reale: bordo bianco spesso e ombra drop-shadow */
+        .cat-sticker,
+        .meme-sticker {
+            filter: drop-shadow(0px 3px 0px #ffffff)
+                    drop-shadow(0px -3px 0px #ffffff)
+                    drop-shadow(3px 0px 0px #ffffff)
+                    drop-shadow(-3px 0px 0px #ffffff)
+                    drop-shadow(2px 2px 0px #ffffff)
+                    drop-shadow(-2px -2px 0px #ffffff)
+                    drop-shadow(2px -2px 0px #ffffff)
+                    drop-shadow(-2px 2px 0px #ffffff)
+                    drop-shadow(0px 6px 12px rgba(0, 0, 0, 0.14));
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+            pointer-events: auto;
+        }
+        .cat-sticker:hover,
+        .meme-sticker:hover {
+            transform: scale(1.08) rotate(0deg) !important;
+        }
+
+        /* Palette scura per tutti i tasti cliccabili */
+        .btn-dark {
+            background-color: #18181b;
+            color: #ffffff;
+            border: 2px solid #18181b;
+            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+        }
+        .btn-dark:hover {
+            background-color: #09090b;
+            box-shadow: 0 6px 18px rgba(24, 24, 27, 0.18);
+        }
+        .btn-dark:active {
+            transform: scale(0.97);
+        }
+
+        /* Pulsante NON CLICCARE super vistoso con pulse */
+        @keyframes attentionPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 10px 28px rgba(185, 28, 28, 0.38);
+            }
+            50% {
+                transform: scale(1.045);
+                box-shadow: 0 14px 36px rgba(185, 28, 28, 0.58);
+            }
+        }
+        .btn-danger-loud {
+            background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+            color: #ffffff;
+            border: 4px solid #18181b;
+            animation: attentionPulse 1.6s infinite ease-in-out;
+            transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-danger-loud:hover {
+            filter: brightness(1.12);
+            transform: scale(1.07);
+            box-shadow: 0 16px 40px rgba(153, 27, 27, 0.65);
+        }
+        .btn-danger-loud:active {
+            transform: scale(0.96);
+        }
+
+        /* Transizioni fluide tra le schermate */
+        .screen {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            transform: translateY(10px);
+        }
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Animazione morbida di comparsa */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Animazione scintillio diamante */
+        @keyframes sparkle {
+            0%, 100% { opacity: 0.4; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .diamond-sparkle {
+            transform-origin: center;
+            animation: sparkle 1.8s infinite ease-in-out;
+        }
+
+        /* Anello che si muove fluidamente */
+        #runaway-ring {
+            position: absolute;
+            transition: left 0.18s cubic-bezier(0.22, 1, 0.36, 1), top 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+            touch-action: manipulation;
+            z-index: 30;
+        }
+
+        /* Canvas coriandoli sopra tutto ma non cliccabile */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative bg-white text-neutral-900">
+
+    <!-- Canvas per l'esplosione di coriandoli nel finale -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Invasione globale di sticker ai bordi (si attiva al massimo nel finale) -->
+    <div id="edge-stickers" class="hidden fixed inset-0 pointer-events-none z-10 overflow-hidden">
+        <!-- Gatto che sbuca dal lato destro -->
+        <div class="meme-sticker absolute right-[-26px] bottom-24 sm:bottom-32 w-24 sm:w-32 transform -rotate-12">
+            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                <path d="M25,110 L25,55 L15,20 L50,35 L85,20 L75,55 L75,110 Z" fill="#f3f4f6" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M22,28 L38,36 L25,48 Z" fill="#fca5a5"/>
+                <path d="M78,28 L62,36 L75,48 Z" fill="#fca5a5"/>
+                <circle cx="40" cy="62" r="7" fill="#1f2937"/>
+                <circle cx="38" cy="60" r="2.5" fill="#ffffff"/>
+                <circle cx="62" cy="62" r="7" fill="#1f2937"/>
+                <circle cx="60" cy="60" r="2.5" fill="#ffffff"/>
+                <path d="M48,72 L54,72 L51,76 Z" fill="#fb7185"/>
+                <path d="M45,78 Q51,83 57,78" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+                <ellipse cx="32" cy="98" rx="12" ry="9" fill="#f3f4f6" stroke="#1f2937" stroke-width="3.5"/>
+            </svg>
+        </div>
+        <!-- Capibara che sbuca dal lato sinistro -->
+        <div class="meme-sticker absolute left-[-24px] top-1/3 w-24 sm:w-32 transform rotate-12">
+            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                <circle cx="30" cy="34" r="10" fill="#b45309" stroke="#1f2937" stroke-width="4"/>
+                <circle cx="90" cy="34" r="10" fill="#b45309" stroke="#1f2937" stroke-width="4"/>
+                <rect x="20" y="34" width="80" height="72" rx="32" fill="#d97706" stroke="#1f2937" stroke-width="4"/>
+                <rect x="42" y="64" width="36" height="30" rx="14" fill="#92400e"/>
+                <line x1="34" y1="56" x2="48" y2="56" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>
+                <line x1="72" y1="56" x2="86" y2="56" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="54" cy="74" r="3.5" fill="#1f2937"/>
+                <circle cx="66" cy="74" r="3.5" fill="#1f2937"/>
+            </svg>
+        </div>
+        <!-- Pinguino che sbuca dall'alto a sinistra -->
+        <div class="meme-sticker absolute left-2 top-[-18px] w-20 sm:w-28 transform rotate-180">
+            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                <ellipse cx="60" cy="68" rx="40" ry="46" fill="#1f2937" stroke="#111827" stroke-width="4"/>
+                <ellipse cx="60" cy="74" rx="28" ry="34" fill="#ffffff"/>
+                <circle cx="46" cy="54" r="6" fill="#111827"/>
+                <circle cx="74" cy="54" r="6" fill="#111827"/>
+                <polygon points="50,62 70,62 60,76" fill="#f97316" stroke="#1f2937" stroke-width="3" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <!-- Papera che sbuca dall'alto a destra -->
+        <div class="meme-sticker absolute right-4 top-[-14px] w-20 sm:w-24 transform -rotate-12">
+            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                <circle cx="60" cy="64" r="40" fill="#fde047" stroke="#1f2937" stroke-width="4"/>
+                <circle cx="46" cy="54" r="5" fill="#1f2937"/>
+                <circle cx="74" cy="54" r="5" fill="#1f2937"/>
+                <ellipse cx="60" cy="74" rx="18" ry="10" fill="#fb923c" stroke="#1f2937" stroke-width="3.5"/>
+            </svg>
+        </div>
+        <!-- Oca che sbuca dal basso a sinistra -->
+        <div class="meme-sticker absolute left-[-16px] bottom-[-12px] w-24 sm:w-32 transform rotate-12">
+            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                <path d="M40,108 L40,52 Q40,22 68,22 Q92,22 92,48 Q92,70 76,82 L76,108 Z" fill="#f8fafc" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                <polygon points="88,46 116,54 88,62" fill="#f97316" stroke="#1f2937" stroke-width="3.5" stroke-linejoin="round"/>
+                <circle cx="76" cy="40" r="4.5" fill="#1f2937"/>
+                <line x1="68" y1="30" x2="82" y2="35" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <!-- Criceto scioccato dal basso a destra -->
+        <div class="meme-sticker absolute right-2 bottom-[-16px] w-20 sm:w-28 transform -rotate-12">
+            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                <circle cx="32" cy="28" r="11" fill="#fed7aa" stroke="#1f2937" stroke-width="4"/>
+                <circle cx="88" cy="28" r="11" fill="#fed7aa" stroke="#1f2937" stroke-width="4"/>
+                <circle cx="60" cy="66" r="40" fill="#ffedd5" stroke="#1f2937" stroke-width="4"/>
+                <circle cx="44" cy="58" r="8" fill="#1f2937"/>
+                <circle cx="41" cy="55" r="3" fill="#ffffff"/>
+                <circle cx="76" cy="58" r="8" fill="#1f2937"/>
+                <circle cx="73" cy="55" r="3" fill="#ffffff"/>
+                <circle cx="60" cy="78" r="4" fill="#fb7185"/>
+                <ellipse cx="60" cy="88" rx="6" ry="4" fill="#1f2937"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Contenitore Principale Centrato -->
+    <main class="flex-1 flex flex-col items-center justify-center w-full max-w-xl mx-auto px-6 py-10 relative z-20">
+
+        <!-- ========================================== -->
+        <!-- SCHERMATA 1: Indovinello iniziale          -->
+        <!-- ========================================== -->
+        <section id="screen-1" class="screen active flex-col items-center text-center w-full gap-6">
+            <!-- Trio sticker meme sopra l'indovinello -->
+            <div class="flex items-end justify-center gap-2 sm:gap-4 mb-1">
+                <div class="meme-sticker w-16 sm:w-20 transform -rotate-12 opacity-95">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <circle cx="60" cy="64" r="40" fill="#fde047" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="46" cy="54" r="5" fill="#1f2937"/>
+                        <circle cx="74" cy="54" r="5" fill="#1f2937"/>
+                        <ellipse cx="60" cy="74" rx="18" ry="10" fill="#fb923c" stroke="#1f2937" stroke-width="3.5"/>
+                    </svg>
+                </div>
+                <!-- Sticker Gatto che giudica/confuso -->
+                <div class="cat-sticker w-36 sm:w-44 transform -rotate-3">
+                    <svg viewBox="0 0 160 150" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <path d="M35,135 Q25,95 35,60 L22,20 L62,40 L98,40 L138,20 L125,60 Q135,95 125,135 Z" fill="#fef3c7" stroke="#1f2937" stroke-width="4.5" stroke-linejoin="round"/>
+                        <path d="M31,32 L52,43 L37,54 Z" fill="#fca5a5"/>
+                        <path d="M129,32 L108,43 L123,54 Z" fill="#fca5a5"/>
+                        <line x1="48" y1="62" x2="68" y2="68" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="92" y1="68" x2="112" y2="58" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>
+                        <ellipse cx="58" cy="78" rx="7" ry="4" fill="#1f2937"/>
+                        <ellipse cx="102" cy="78" rx="7" ry="4" fill="#1f2937"/>
+                        <path d="M75,92 L85,92 L80,98 Z" fill="#fb7185"/>
+                        <line x1="68" y1="108" x2="92" y2="105" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"/>
+                        <text x="128" y="38" font-family="Inter, sans-serif" font-weight="800" font-size="28" fill="#1f2937">?</text>
+                        <line x1="15" y1="90" x2="40" y2="93" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="15" y1="102" x2="40" y2="100" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="145" y1="90" x2="120" y2="93" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="145" y1="102" x2="120" y2="100" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="meme-sticker w-16 sm:w-20 transform rotate-12 opacity-95">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <ellipse cx="60" cy="68" rx="40" ry="46" fill="#1f2937" stroke="#111827" stroke-width="4"/>
+                        <ellipse cx="60" cy="74" rx="28" ry="34" fill="#ffffff"/>
+                        <circle cx="46" cy="54" r="6" fill="#111827"/>
+                        <circle cx="74" cy="54" r="6" fill="#111827"/>
+                        <polygon points="50,62 70,62 60,76" fill="#f97316" stroke="#1f2937" stroke-width="3" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Indovinello con a capo dopo ogni virgola -->
+            <p class="text-xl sm:text-2xl font-medium leading-relaxed text-neutral-800 tracking-tight">
+                Cara Marta,<br>
+                visto che dormi più di un sasso,<br>
+                e hai sempre freddo come un ghiacciolo,<br>
+                che cosa ti sei persa per strada,<br>
+                mentre facevi l'ennesimo pisolino?
+            </p>
+
+            <!-- Pulsante per andare alla schermata 2 -->
+            <button onclick="goToScreen(2)" class="btn-dark mt-4 px-8 py-4 rounded-2xl font-semibold text-base sm:text-lg shadow-sm cursor-pointer">
+                Scopri le opzioni
+            </button>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCHERMATA 2: Le 3 opzioni + quarta segreta -->
+        <!-- ========================================== -->
+        <section id="screen-2" class="screen flex-col items-center text-center w-full gap-5">
+            <!-- Mini galleria sticker sopra le opzioni -->
+            <div class="flex items-center justify-center gap-3 mb-1">
+                <div class="meme-sticker w-12 sm:w-14 transform -rotate-12">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <path d="M25,105 L20,50 L15,20 L48,35 L72,35 L105,20 L100,50 L95,105 Z" fill="#fee2e2" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                        <circle cx="42" cy="60" r="5" fill="#1f2937"/>
+                        <circle cx="78" cy="60" r="5" fill="#1f2937"/>
+                        <path d="M52,75 L60,82 L68,75" fill="none" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="meme-sticker w-12 sm:w-14 transform rotate-6">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <circle cx="32" cy="28" r="11" fill="#fed7aa" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="88" cy="28" r="11" fill="#fed7aa" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="60" cy="66" r="40" fill="#ffedd5" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="44" cy="58" r="8" fill="#1f2937"/>
+                        <circle cx="76" cy="58" r="8" fill="#1f2937"/>
+                        <ellipse cx="60" cy="88" rx="6" ry="4" fill="#1f2937"/>
+                    </svg>
+                </div>
+                <div class="meme-sticker w-12 sm:w-14 transform -rotate-6">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <ellipse cx="60" cy="64" rx="46" ry="40" fill="#a8a29e" stroke="#1f2937" stroke-width="4"/>
+                        <ellipse cx="60" cy="68" rx="34" ry="28" fill="#f5f5f4"/>
+                        <ellipse cx="42" cy="62" rx="12" ry="8" fill="#57534e"/>
+                        <ellipse cx="78" cy="62" rx="12" ry="8" fill="#57534e"/>
+                        <circle cx="42" cy="62" r="4" fill="#1f2937"/>
+                        <circle cx="78" cy="62" r="4" fill="#1f2937"/>
+                    </svg>
+                </div>
+            </div>
+            <h2 class="text-lg sm:text-xl font-semibold text-neutral-700 mb-1">
+                Scegli una risposta
+            </h2>
+
+            <!-- Le 3 opzioni sbagliate con un animale meme diverso ciascuna -->
+            <div class="flex flex-col gap-3 w-full">
+                <button id="opt-1" onclick="selectWrongOption(1)" class="btn-dark w-full p-4 rounded-2xl font-medium text-base sm:text-lg flex items-center justify-between gap-3 cursor-pointer text-left">
+                    <span class="flex items-center gap-3">
+                        <span class="text-2xl">🐕</span>
+                        <span>La voglia di vivere la mattina</span>
+                    </span>
+                    <span class="text-xs opacity-60 font-normal" id="badge-1"></span>
+                </button>
+                <button id="opt-2" onclick="selectWrongOption(2)" class="btn-dark w-full p-4 rounded-2xl font-medium text-base sm:text-lg flex items-center justify-between gap-3 cursor-pointer text-left">
+                    <span class="flex items-center gap-3">
+                        <span class="text-2xl">🪿</span>
+                        <span>Un po' di dignità</span>
+                    </span>
+                    <span class="text-xs opacity-60 font-normal" id="badge-2"></span>
+                </button>
+                <button id="opt-3" onclick="selectWrongOption(3)" class="btn-dark w-full p-4 rounded-2xl font-medium text-base sm:text-lg flex items-center justify-between gap-3 cursor-pointer text-left">
+                    <span class="flex items-center gap-3">
+                        <span class="text-2xl">🦝</span>
+                        <span>La pazienza di Matteo</span>
+                    </span>
+                    <span class="text-xs opacity-60 font-normal" id="badge-3"></span>
+                </button>
+            </div>
+
+            <!-- Quarta opzione segreta (compare SOLO dopo aver cliccato tutte e tre) -->
+            <div id="secret-option-wrapper" class="hidden w-full pt-3 animate-pop">
+                <button onclick="goToScreen('captcha')" class="w-full p-4 rounded-2xl bg-[#0f172a] text-white border-2 border-[#0f172a] font-semibold text-base sm:text-lg hover:bg-black active:scale-[0.98] transition-all cursor-pointer shadow-md">
+                    ah scusa, dimenticavo, c'è la quarta opzione
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCHERMATA 2C: Finto CAPTCHA anti-bradipo   -->
+        <!-- ========================================== -->
+        <section id="screen-captcha" class="screen flex-col items-center text-center w-full gap-5 py-2">
+            <!-- Sticker meme sopra il CAPTCHA -->
+            <div class="flex items-center justify-center gap-3">
+                <div class="meme-sticker w-12 sm:w-14 transform -rotate-12">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <ellipse cx="60" cy="64" rx="46" ry="40" fill="#a8a29e" stroke="#1f2937" stroke-width="4"/>
+                        <ellipse cx="60" cy="68" rx="34" ry="28" fill="#f5f5f4"/>
+                        <ellipse cx="42" cy="62" rx="12" ry="8" fill="#57534e" transform="rotate(-10 42 62)"/>
+                        <ellipse cx="78" cy="62" rx="12" ry="8" fill="#57534e" transform="rotate(10 78 62)"/>
+                        <circle cx="42" cy="62" r="4" fill="#1f2937"/>
+                        <circle cx="78" cy="62" r="4" fill="#1f2937"/>
+                    </svg>
+                </div>
+                <div class="meme-sticker w-12 sm:w-14 transform rotate-12">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <circle cx="60" cy="64" r="40" fill="#fde047" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="46" cy="54" r="5" fill="#1f2937"/>
+                        <circle cx="74" cy="54" r="5" fill="#1f2937"/>
+                        <ellipse cx="60" cy="74" rx="18" ry="10" fill="#fb923c" stroke="#1f2937" stroke-width="3.5"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="w-full max-w-sm border-2 border-neutral-200 rounded-2xl overflow-hidden shadow-md bg-white">
+                <!-- Intestazione stile reCAPTCHA scura -->
+                <div class="bg-[#18181b] text-white p-4 text-left">
+                    <h2 class="text-lg sm:text-xl font-bold leading-tight">
+                        Dimostra di non essere un bradipo
+                    </h2>
+                    <p class="text-xs sm:text-sm text-neutral-300 mt-1">
+                        Seleziona tutte le caselle con la tua voglia di svegliarti presto
+                    </p>
+                </div>
+
+                <!-- Griglia 3x3 di animali meme -->
+                <div id="captcha-grid" class="grid grid-cols-3 gap-2 p-3 bg-neutral-50">
+                    <!-- Riempita dinamicamente da JavaScript -->
+                </div>
+
+                <!-- Messaggio di errore/esito CAPTCHA -->
+                <div class="px-3 pb-2 min-h-[2rem] flex items-center justify-center">
+                    <p id="captcha-message" class="text-sm font-semibold text-neutral-800"></p>
+                </div>
+
+                <!-- Barra inferiore con pulsante Verifica -->
+                <div class="flex items-center justify-between px-3 pb-3 pt-1">
+                    <span class="text-[11px] text-neutral-400 font-medium">Sicurezza anti-sonno</span>
+                    <button id="captcha-verify-btn" onclick="verifyCaptcha()" class="btn-dark px-5 py-2.5 rounded-xl font-semibold text-sm cursor-pointer">
+                        Verifica
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCHERMATA 2D: Termini e condizioni         -->
+        <!-- ========================================== -->
+        <section id="screen-terms" class="screen flex-col items-center text-center w-full gap-5 py-2">
+            <!-- Trio di sticker sopra i termini -->
+            <div class="flex items-center justify-center gap-3">
+                <div class="meme-sticker w-12 sm:w-14 transform -rotate-6">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <circle cx="30" cy="34" r="10" fill="#b45309" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="90" cy="34" r="10" fill="#b45309" stroke="#1f2937" stroke-width="4"/>
+                        <rect x="20" y="34" width="80" height="72" rx="32" fill="#d97706" stroke="#1f2937" stroke-width="4"/>
+                        <rect x="42" y="64" width="36" height="30" rx="14" fill="#92400e"/>
+                        <line x1="34" y1="56" x2="48" y2="56" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="72" y1="56" x2="86" y2="56" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="meme-sticker w-12 sm:w-14 transform rotate-12">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <path d="M25,105 L20,50 L15,20 L48,35 L72,35 L105,20 L100,50 L95,105 Z" fill="#fee2e2" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                        <circle cx="42" cy="60" r="5" fill="#1f2937"/>
+                        <circle cx="78" cy="60" r="5" fill="#1f2937"/>
+                        <path d="M52,75 L60,82 L68,75" fill="none" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="meme-sticker w-12 sm:w-14 transform -rotate-12">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <path d="M40,108 L40,52 Q40,22 68,22 Q92,22 92,48 Q92,70 76,82 L76,108 Z" fill="#f8fafc" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                        <polygon points="88,46 116,54 88,62" fill="#f97316" stroke="#1f2937" stroke-width="3.5" stroke-linejoin="round"/>
+                        <circle cx="76" cy="40" r="4.5" fill="#1f2937"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="w-full max-w-sm border-2 border-neutral-200 rounded-2xl p-5 bg-white shadow-md flex flex-col gap-4 text-left">
+                <h2 class="text-xl sm:text-2xl font-bold text-neutral-900 text-center">
+                    Termini e condizioni del regalo
+                </h2>
+                <p class="text-sm text-neutral-500 text-center">
+                    Leggi con attenzione e spunta tutto per sbloccare il premio finale.
+                </p>
+
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-neutral-50 border border-neutral-200 cursor-pointer hover:bg-neutral-100 transition-colors">
+                    <input id="term-1" type="checkbox" onchange="handleFirstTermClick(this)" class="mt-0.5 w-5 h-5 accent-[#18181b] rounded cursor-pointer">
+                    <span class="text-base font-medium text-neutral-900">Matteo ha sempre ragione</span>
+                </label>
+
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-neutral-50 border border-neutral-200 cursor-pointer hover:bg-neutral-100 transition-colors">
+                    <input id="term-2" type="checkbox" onchange="handleSecondTermClick(this)" class="mt-0.5 w-5 h-5 accent-[#18181b] rounded cursor-pointer">
+                    <span class="text-base font-medium text-neutral-900">Si merita un bacino e tante coccole</span>
+                </label>
+
+                <label id="term-3-wrapper" class="hidden items-start gap-3 p-3 rounded-xl bg-neutral-50 border border-neutral-200 cursor-pointer hover:bg-neutral-100 transition-colors animate-pop">
+                    <input id="term-3" type="checkbox" onchange="handleThirdTermClick(this)" class="mt-0.5 w-5 h-5 accent-[#18181b] rounded cursor-pointer">
+                    <span class="text-base font-medium text-neutral-900">ancora più coccole</span>
+                </label>
+
+                <label id="term-4-wrapper" class="hidden items-start gap-3 p-3 rounded-xl bg-neutral-50 border border-neutral-200 cursor-pointer hover:bg-neutral-100 transition-colors animate-pop">
+                    <input id="term-4" type="checkbox" onchange="updateTermsMessage()" class="mt-0.5 w-5 h-5 accent-[#18181b] rounded cursor-pointer">
+                    <span class="text-base font-medium text-neutral-900">taaaante altre coccole</span>
+                </label>
+
+                <p id="terms-message" class="text-sm font-semibold text-red-700 text-center min-h-[1.25rem]"></p>
+
+                <button onclick="acceptTerms()" class="btn-dark w-full py-3.5 px-6 rounded-2xl font-semibold text-base sm:text-lg cursor-pointer mt-1">
+                    Accetta e continua
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCHERMATA 2B: Pagina errore dedicata       -->
+        <!-- ========================================== -->
+        <section id="screen-error" class="screen flex-col items-center text-center w-full gap-6 py-4">
+            <div class="flex items-end justify-center gap-2">
+                <div class="meme-sticker w-14 sm:w-16 transform -rotate-12">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <circle cx="32" cy="28" r="11" fill="#fed7aa" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="88" cy="28" r="11" fill="#fed7aa" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="60" cy="66" r="40" fill="#ffedd5" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="44" cy="58" r="8" fill="#1f2937"/>
+                        <circle cx="76" cy="58" r="8" fill="#1f2937"/>
+                        <ellipse cx="60" cy="88" rx="6" ry="4" fill="#1f2937"/>
+                    </svg>
+                </div>
+                <div id="error-meme-svg" class="meme-sticker w-40 sm:w-48 transform -rotate-2"></div>
+                <div class="meme-sticker w-14 sm:w-16 transform rotate-12">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <circle cx="60" cy="64" r="40" fill="#fde047" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="46" cy="54" r="5" fill="#1f2937"/>
+                        <circle cx="74" cy="54" r="5" fill="#1f2937"/>
+                        <ellipse cx="60" cy="74" rx="18" ry="10" fill="#fb923c" stroke="#1f2937" stroke-width="3.5"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2">
+                <p class="text-xs font-bold uppercase tracking-widest text-neutral-400">
+                    Risposta sbagliata
+                </p>
+                <p id="error-meme-text" class="text-xl sm:text-2xl font-bold text-neutral-900 leading-snug"></p>
+            </div>
+            <button onclick="goToScreen(2)" class="btn-dark mt-2 px-8 py-4 rounded-2xl font-semibold text-base sm:text-lg shadow-sm cursor-pointer">
+                Torna all'indovinello
+            </button>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCHERMATA 3: Gioco anello che scappa       -->
+        <!-- ========================================== -->
+        <section id="screen-3" class="screen flex-col items-center text-center w-full h-[65vh] sm:h-[70vh] relative">
+            <!-- Animali spettatori che ridono ai lati -->
+            <div class="pointer-events-none absolute bottom-2 left-0 w-16 sm:w-20 meme-sticker transform -rotate-12 opacity-90 z-10">
+                <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                    <path d="M20,105 L18,52 L14,22 L46,38 L74,38 L106,22 L102,52 L100,105 Z" fill="#fde68a" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                    <ellipse cx="60" cy="80" rx="26" ry="20" fill="#fffbeb"/>
+                    <circle cx="44" cy="64" r="4" fill="#1f2937"/>
+                    <circle cx="76" cy="64" r="4" fill="#1f2937"/>
+                    <path d="M52,85 Q60,92 68,85" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="pointer-events-none absolute bottom-2 right-0 w-16 sm:w-20 meme-sticker transform rotate-12 opacity-90 z-10">
+                <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                    <ellipse cx="60" cy="68" rx="40" ry="46" fill="#1f2937" stroke="#111827" stroke-width="4"/>
+                    <ellipse cx="60" cy="74" rx="28" ry="34" fill="#ffffff"/>
+                    <circle cx="46" cy="54" r="6" fill="#111827"/>
+                    <circle cx="74" cy="54" r="6" fill="#111827"/>
+                    <polygon points="50,62 70,62 60,76" fill="#f97316" stroke="#1f2937" stroke-width="3" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-neutral-900 mt-2">
+                Clicca sul premio
+            </h2>
+            
+            <!-- Insulto dinamico ad ogni tentativo fallito -->
+            <p id="ring-insult" class="text-lg sm:text-xl font-medium text-neutral-500 h-8 mt-3 transition-opacity duration-200"></p>
+
+            <!-- Anello realistico stile render 3D (SVG con gradienti metallici e diamante) -->
+            <div id="runaway-ring" class="w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center" style="left: 50%; top: 50%; transform: translate(-50%, -50%);">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-2xl">
+                    <defs>
+                        <!-- Gradienti oro/platino realistico -->
+                        <linearGradient id="goldBand" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f8fafc"/>
+                            <stop offset="25%" stop-color="#cbd5e1"/>
+                            <stop offset="50%" stop-color="#ffffff"/>
+                            <stop offset="75%" stop-color="#94a3b8"/>
+                            <stop offset="100%" stop-color="#e2e8f0"/>
+                        </linearGradient>
+                        <linearGradient id="goldInner" x1="0%" y1="100%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#64748b"/>
+                            <stop offset="50%" stop-color="#cbd5e1"/>
+                            <stop offset="100%" stop-color="#475569"/>
+                        </linearGradient>
+                        <!-- Gradienti diamante sfaccettato -->
+                        <linearGradient id="diamondTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="40%" stop-color="#e0f2fe"/>
+                            <stop offset="100%" stop-color="#bae6fd"/>
+                        </linearGradient>
+                        <linearGradient id="diamondSide" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#7dd3fc"/>
+                            <stop offset="50%" stop-color="#e0f2fe"/>
+                            <stop offset="100%" stop-color="#38bdf8"/>
+                        </linearGradient>
+                        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+                            <stop offset="100%" stop-color="#bae6fd" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+
+                    <!-- Ombra proiettata sotto l'anello -->
+                    <ellipse cx="100" cy="172" rx="45" ry="10" fill="rgba(0,0,0,0.08)"/>
+
+                    <!-- Parte interna della fascia -->
+                    <ellipse cx="100" cy="122" rx="46" ry="38" fill="none" stroke="url(#goldInner)" stroke-width="14"/>
+                    <!-- Parte esterna della fascia metallica -->
+                    <ellipse cx="100" cy="120" rx="50" ry="42" fill="none" stroke="url(#goldBand)" stroke-width="12"/>
+                    <ellipse cx="100" cy="120" rx="50" ry="42" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.7"/>
+
+                    <!-- Castone (griffe che tengono il diamante) -->
+                    <path d="M84,78 L80,58 L100,66 L120,58 L116,78 Z" fill="url(#goldBand)" stroke="#64748b" stroke-width="1"/>
+
+                    <!-- Diamante brillante 3D -->
+                    <g transform="translate(100, 50)">
+                        <!-- Alone luminoso -->
+                        <circle cx="0" cy="-2" r="36" fill="url(#glow)"/>
+                        <!-- Forma base diamante -->
+                        <polygon points="-24,-4 24,-4 14,-18 -14,-18" fill="url(#diamondTop)" stroke="#e0f2fe" stroke-width="1"/>
+                        <polygon points="-24,-4 0,24 24,-4" fill="url(#diamondSide)" stroke="#bae6fd" stroke-width="1"/>
+                        <!-- Sfacettature interne -->
+                        <polygon points="-14,-18 0,-4 14,-18" fill="#ffffff" opacity="0.9"/>
+                        <polygon points="-24,-4 -8,-4 0,24" fill="#bae6fd" opacity="0.6"/>
+                        <polygon points="24,-4 8,-4 0,24" fill="#38bdf8" opacity="0.5"/>
+                        <polygon points="-8,-4 8,-4 0,24" fill="#ffffff" opacity="0.8"/>
+                        <!-- Scintillii animati -->
+                        <g class="diamond-sparkle">
+                            <path d="M-22,-18 L-19,-11 L-12,-14 L-19,-17 Z" fill="#ffffff"/>
+                            <path d="M22,-12 L24,-6 L30,-4 L24,-2 L22,4 L20,-2 L14,-4 L20,-6 Z" fill="#ffffff"/>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCHERMATA 4: Finale e rivelazione          -->
+        <!-- ========================================== -->
+        <section id="screen-4" class="screen flex-col items-center text-center w-full gap-6 py-4">
+            <!-- Sticker animali meme riuniti tutti insieme intorno al titolo -->
+            <div class="flex items-center justify-center gap-2 sm:gap-3 mb-2 flex-wrap">
+                <!-- Gatto -->
+                <div class="meme-sticker w-14 sm:w-16 transform -rotate-12">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <path d="M25,105 L20,50 L15,20 L48,35 L72,35 L105,20 L100,50 L95,105 Z" fill="#fee2e2" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                        <circle cx="42" cy="60" r="5" fill="#1f2937"/>
+                        <circle cx="78" cy="60" r="5" fill="#1f2937"/>
+                        <path d="M52,75 L60,82 L68,75" fill="none" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <!-- Pinguino -->
+                <div class="meme-sticker w-14 sm:w-16 transform rotate-12">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <ellipse cx="60" cy="68" rx="40" ry="46" fill="#1f2937" stroke="#111827" stroke-width="4"/>
+                        <ellipse cx="60" cy="74" rx="28" ry="34" fill="#ffffff"/>
+                        <circle cx="46" cy="54" r="6" fill="#111827"/>
+                        <circle cx="74" cy="54" r="6" fill="#111827"/>
+                        <polygon points="50,62 70,62 60,76" fill="#f97316" stroke="#1f2937" stroke-width="3" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <!-- Shiba/Doge -->
+                <div class="meme-sticker w-16 sm:w-20 transform rotate-6 -mt-3">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <path d="M20,105 L18,52 L14,22 L46,38 L74,38 L106,22 L102,52 L100,105 Z" fill="#fde68a" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                        <ellipse cx="60" cy="80" rx="26" ry="20" fill="#fffbeb"/>
+                        <line x1="36" y1="54" x2="50" y2="59" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="84" y1="54" x2="70" y2="59" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle cx="44" cy="64" r="4" fill="#1f2937"/>
+                        <circle cx="76" cy="64" r="4" fill="#1f2937"/>
+                        <ellipse cx="60" cy="74" rx="7" ry="5" fill="#1f2937"/>
+                        <path d="M52,85 Q60,92 68,85" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <!-- Capibara chill -->
+                <div class="meme-sticker w-16 sm:w-20 transform -rotate-3">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <circle cx="30" cy="34" r="10" fill="#b45309" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="90" cy="34" r="10" fill="#b45309" stroke="#1f2937" stroke-width="4"/>
+                        <rect x="20" y="34" width="80" height="72" rx="32" fill="#d97706" stroke="#1f2937" stroke-width="4"/>
+                        <rect x="42" y="64" width="36" height="30" rx="14" fill="#92400e"/>
+                        <line x1="34" y1="56" x2="48" y2="56" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="72" y1="56" x2="86" y2="56" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="54" cy="74" r="3.5" fill="#1f2937"/>
+                        <circle cx="66" cy="74" r="3.5" fill="#1f2937"/>
+                    </svg>
+                </div>
+                <!-- Oca meme -->
+                <div class="meme-sticker w-14 sm:w-16 transform rotate-12 -mt-2">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <path d="M40,108 L40,52 Q40,22 68,22 Q92,22 92,48 Q92,70 76,82 L76,108 Z" fill="#f8fafc" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                        <polygon points="88,46 116,54 88,62" fill="#f97316" stroke="#1f2937" stroke-width="3.5" stroke-linejoin="round"/>
+                        <circle cx="76" cy="40" r="4.5" fill="#1f2937"/>
+                        <line x1="68" y1="30" x2="82" y2="35" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <!-- Bradipo -->
+                <div class="meme-sticker w-14 sm:w-16 transform -rotate-6">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <ellipse cx="60" cy="64" rx="46" ry="40" fill="#a8a29e" stroke="#1f2937" stroke-width="4"/>
+                        <ellipse cx="60" cy="68" rx="34" ry="28" fill="#f5f5f4"/>
+                        <ellipse cx="42" cy="62" rx="12" ry="8" fill="#57534e" transform="rotate(-10 42 62)"/>
+                        <ellipse cx="78" cy="62" rx="12" ry="8" fill="#57534e" transform="rotate(10 78 62)"/>
+                        <circle cx="42" cy="62" r="4" fill="#1f2937"/>
+                        <circle cx="78" cy="62" r="4" fill="#1f2937"/>
+                        <ellipse cx="60" cy="72" rx="6" ry="4" fill="#1f2937"/>
+                        <path d="M48,84 Q60,92 72,84" fill="none" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <!-- Criceto scioccato -->
+                <div class="meme-sticker w-14 sm:w-16 transform rotate-6">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <circle cx="32" cy="28" r="11" fill="#fed7aa" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="88" cy="28" r="11" fill="#fed7aa" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="60" cy="66" r="40" fill="#ffedd5" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="44" cy="58" r="8" fill="#1f2937"/>
+                        <circle cx="41" cy="55" r="3" fill="#ffffff"/>
+                        <circle cx="76" cy="58" r="8" fill="#1f2937"/>
+                        <circle cx="73" cy="55" r="3" fill="#ffffff"/>
+                        <circle cx="60" cy="78" r="4" fill="#fb7185"/>
+                        <ellipse cx="60" cy="88" rx="6" ry="4" fill="#1f2937"/>
+                    </svg>
+                </div>
+                <!-- Papera -->
+                <div class="meme-sticker w-14 sm:w-16 transform -rotate-12">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <circle cx="60" cy="64" r="40" fill="#fde047" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="46" cy="54" r="5" fill="#1f2937"/>
+                        <circle cx="74" cy="54" r="5" fill="#1f2937"/>
+                        <ellipse cx="60" cy="74" rx="18" ry="10" fill="#fb923c" stroke="#1f2937" stroke-width="3.5"/>
+                    </svg>
+                </div>
+                <!-- Procione -->
+                <div class="meme-sticker w-14 sm:w-16 transform rotate-12">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <circle cx="30" cy="30" r="14" fill="#6b7280" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="90" cy="30" r="14" fill="#6b7280" stroke="#1f2937" stroke-width="4"/>
+                        <ellipse cx="60" cy="68" rx="46" ry="38" fill="#d1d5db" stroke="#1f2937" stroke-width="4"/>
+                        <ellipse cx="42" cy="62" rx="14" ry="9" fill="#1f2937"/>
+                        <ellipse cx="78" cy="62" rx="14" ry="9" fill="#1f2937"/>
+                        <circle cx="42" cy="62" r="4" fill="#ffffff"/>
+                        <circle cx="78" cy="62" r="4" fill="#ffffff"/>
+                        <ellipse cx="60" cy="76" rx="7" ry="5" fill="#1f2937"/>
+                    </svg>
+                </div>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-neutral-900 tracking-tight leading-tight">
+                Il regalo di Natale sono io
+            </h1>
+
+            <p class="text-base sm:text-xl text-neutral-700 leading-relaxed max-w-md mx-auto">
+                Sono il tuo ragazzo, penso basti e avanzi.
+            </p>
+
+            <div class="mt-4 pt-6 border-t border-neutral-100 w-full flex flex-col items-center gap-2">
+                <p class="text-xl sm:text-2xl font-bold text-neutral-900">
+                    Buon Natale 🤍🎄
+                </p>
+                <p class="text-lg font-medium text-neutral-500">
+                    Matteo
+                </p>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCHERMATA 5: "ti ho detto di non cliccare" -->
+        <!-- ========================================== -->
+        <section id="screen-warning" class="screen flex-col items-center text-center w-full gap-5 py-4">
+            <div class="flex items-end justify-center gap-2">
+                <div class="meme-sticker w-14 sm:w-16 transform -rotate-12">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <path d="M40,108 L40,52 Q40,22 68,22 Q92,22 92,48 Q92,70 76,82 L76,108 Z" fill="#f8fafc" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                        <polygon points="88,46 116,54 88,62" fill="#f97316" stroke="#1f2937" stroke-width="3.5" stroke-linejoin="round"/>
+                        <circle cx="76" cy="40" r="4.5" fill="#1f2937"/>
+                        <line x1="68" y1="30" x2="82" y2="35" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <!-- Meme gatto al computer SVG -->
+                <div class="meme-sticker w-44 sm:w-52">
+                    <svg viewBox="0 0 180 150" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <path d="M50,90 L45,50 L40,20 L70,35 L110,35 L140,20 L135,50 L130,90 Z" fill="#e5e7eb" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                        <circle cx="72" cy="60" r="5" fill="#1f2937"/>
+                        <circle cx="108" cy="60" r="5" fill="#1f2937"/>
+                        <line x1="62" y1="50" x2="80" y2="54" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="118" y1="50" x2="100" y2="54" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"/>
+                        <polygon points="30,130 150,130 140,80 40,80" fill="#d1d5db" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                        <rect x="20" y="130" width="140" height="10" rx="5" fill="#9ca3af" stroke="#1f2937" stroke-width="3"/>
+                        <circle cx="90" cy="105" r="9" fill="#ffffff"/>
+                    </svg>
+                </div>
+                <div class="meme-sticker w-14 sm:w-16 transform rotate-12">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <circle cx="32" cy="28" r="11" fill="#fed7aa" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="88" cy="28" r="11" fill="#fed7aa" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="60" cy="66" r="40" fill="#ffedd5" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="44" cy="58" r="8" fill="#1f2937"/>
+                        <circle cx="76" cy="58" r="8" fill="#1f2937"/>
+                        <ellipse cx="60" cy="88" rx="6" ry="4" fill="#1f2937"/>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-xl sm:text-2xl font-bold text-neutral-900">
+                ti ho detto di non cliccare
+            </p>
+            <div class="flex flex-col gap-3 w-full max-w-xs mt-2">
+                <button onclick="handleDontClick()" class="btn-danger-loud w-full py-4 px-6 rounded-2xl font-extrabold text-lg sm:text-xl tracking-wide uppercase cursor-pointer">
+                    ⚠️ NON CLICCARE ⚠️
+                </button>
+                <button onclick="goToScreen(4)" class="w-full py-2.5 rounded-2xl text-sm font-medium text-neutral-500 hover:text-neutral-900 transition-colors cursor-pointer">
+                    Torna indietro
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- Pulsante "non cliccare" SOLO nel finale    -->
+    <!-- ========================================== -->
+    <footer id="final-footer" class="hidden w-full py-8 px-4 justify-center relative z-20">
+        <button onclick="handleDontClick()" class="btn-danger-loud px-10 py-5 rounded-3xl text-xl sm:text-2xl font-extrabold uppercase tracking-wider cursor-pointer">
+            ⚠️ NON CLICCARE ⚠️
+        </button>
+    </footer>
+
+    <script>
+        // Imposta l'hash nell'URL in modo che "regalo-natale" sia visibile nell'indirizzo
+        if (window.location.hash !== '#regalo-natale') {
+            window.location.hash = 'regalo-natale';
+        }
+
+        // Stato delle opzioni cliccate
+        const clickedOptions = new Set();
+
+        // Dati per i 3 meme animali delle opzioni sbagliate (pagina dedicata di errore)
+        const wrongOptionsData = {
+            1: {
+                text: "Sbagliato, quella l'hai persa anni fa.",
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <!-- Shiba/Doge scettico -->
+                        <path d="M20,105 L18,52 L14,22 L46,38 L74,38 L106,22 L102,52 L100,105 Z" fill="#fde68a" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                        <ellipse cx="60" cy="80" rx="26" ry="20" fill="#fffbeb"/>
+                        <line x1="36" y1="54" x2="50" y2="59" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="84" y1="54" x2="70" y2="59" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="44" cy="64" r="4.5" fill="#1f2937"/>
+                        <circle cx="76" cy="64" r="4.5" fill="#1f2937"/>
+                        <ellipse cx="60" cy="74" rx="7" ry="5" fill="#1f2937"/>
+                        <path d="M50,88 Q60,82 70,88" fill="none" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"/>
+                      </svg>`
+            },
+            2: {
+                text: "No, ma ci sei andata vicina.",
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <!-- Oca meme arrabbiata -->
+                        <path d="M36,108 L36,52 Q36,20 66,20 Q92,20 92,48 Q92,70 76,82 L76,108 Z" fill="#f8fafc" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+                        <polygon points="88,46 116,54 88,62" fill="#f97316" stroke="#1f2937" stroke-width="3.5" stroke-linejoin="round"/>
+                        <circle cx="76" cy="40" r="5" fill="#1f2937"/>
+                        <line x1="65" y1="28" x2="82" y2="35" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>
+                      </svg>`
+            },
+            3: {
+                text: "Quella non è mai esistita, riprova.",
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <!-- Procione meme furbetto -->
+                        <circle cx="30" cy="30" r="14" fill="#6b7280" stroke="#1f2937" stroke-width="4"/>
+                        <circle cx="90" cy="30" r="14" fill="#6b7280" stroke="#1f2937" stroke-width="4"/>
+                        <ellipse cx="60" cy="68" rx="46" ry="38" fill="#d1d5db" stroke="#1f2937" stroke-width="4"/>
+                        <ellipse cx="42" cy="62" rx="14" ry="9" fill="#1f2937"/>
+                        <ellipse cx="78" cy="62" rx="14" ry="9" fill="#1f2937"/>
+                        <circle cx="42" cy="62" r="4" fill="#ffffff"/>
+                        <circle cx="78" cy="62" r="4" fill="#ffffff"/>
+                        <ellipse cx="60" cy="76" rx="7" ry="5" fill="#1f2937"/>
+                        <path d="M48,88 Q60,96 72,88" fill="none" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"/>
+                      </svg>`
+            }
+        };
+
+        // Funzione per cambiare schermata
+        function goToScreen(num) {
+            document.querySelectorAll('.screen').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            const screenId = typeof num === 'string' ? `screen-${num}` : `screen-${num}`;
+            const target = document.getElementById(screenId);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            // Il pulsante "non cliccare" e lo sticker che sbuca appaiono SOLO nella schermata finale (4)
+            const finalFooter = document.getElementById('final-footer');
+            const edgeStickers = document.getElementById('edge-stickers');
+            if (num === 4) {
+                finalFooter.classList.remove('hidden');
+                finalFooter.classList.add('flex');
+                edgeStickers.classList.remove('hidden');
+                startConfetti();
+            } else {
+                finalFooter.classList.add('hidden');
+                finalFooter.classList.remove('flex');
+                edgeStickers.classList.add('hidden');
+            }
+
+            if (num === 3) {
+                startRingGame();
+            }
+
+            if (num === 'captcha') {
+                initCaptcha();
+            }
+
+            if (num === 'terms') {
+                initTerms();
+            }
+        }
+
+        // Gestione click sulle 3 opzioni sbagliate -> apre pagina dedicata di errore
+        function selectWrongOption(optNum) {
+            clickedOptions.add(optNum);
+
+            const errorSvg = document.getElementById('error-meme-svg');
+            const errorText = document.getElementById('error-meme-text');
+            const btn = document.getElementById(`opt-${optNum}`);
+            const badge = document.getElementById(`badge-${optNum}`);
+
+            // Segna visivamente il pulsante come già provato
+            btn.classList.add('opacity-70');
+            if (badge) badge.textContent = "provata";
+
+            // Popola la pagina di errore con l'animale meme e la frase dedicata
+            errorSvg.innerHTML = wrongOptionsData[optNum].svg;
+            errorText.textContent = wrongOptionsData[optNum].text;
+
+            // SOLO dopo aver cliccato tutte e 3 le opzioni si sblocca la quarta
+            if (clickedOptions.size === 3) {
+                document.getElementById('secret-option-wrapper').classList.remove('hidden');
+            }
+
+            // Cambia schermata alla pagina dedicata di errore
+            goToScreen('error');
+        }
+
+        // ==========================================
+        // LOGICA FINTO CAPTCHA ANTI-BRADIPO
+        // ==========================================
+        let captchaAttempts = 0;
+        let captchaPassed = false;
+        const captchaItems = [
+            { emoji: "🦥", label: "Bradipo" },
+            { emoji: "🐱", label: "Gatto" },
+            { emoji: "🦫", label: "Capibara" },
+            { emoji: "🦆", label: "Papera" },
+            { emoji: "🪿", label: "Oca" },
+            { emoji: "🦝", label: "Procione" },
+            { emoji: "🐕", label: "Shiba" },
+            { emoji: "🐹", label: "Criceto" },
+            { emoji: "😴", label: "Sonno" }
+        ];
+
+        function initCaptcha() {
+            captchaAttempts = 0;
+            captchaPassed = false;
+            document.getElementById('captcha-message').textContent = "";
+            document.getElementById('captcha-verify-btn').textContent = "Verifica";
+            renderCaptchaGrid();
+        }
+
+        function renderCaptchaGrid() {
+            const grid = document.getElementById('captcha-grid');
+            grid.innerHTML = "";
+
+            // Mescola leggermente la griglia
+            const shuffled = [...captchaItems].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(item => {
+                const tile = document.createElement('button');
+                tile.type = "button";
+                tile.className = "aspect-square rounded-xl border-2 border-neutral-200 bg-white flex flex-col items-center justify-center gap-1 text-3xl sm:text-4xl transition-all cursor-pointer select-none hover:border-neutral-400";
+                tile.innerHTML = `<span>${item.emoji}</span>`;
+                tile.onclick = function() {
+                    tile.classList.toggle('border-[#18181b]');
+                    tile.classList.toggle('bg-neutral-200');
+                    tile.classList.toggle('scale-95');
+                };
+                grid.appendChild(tile);
+            });
+        }
+
+        function verifyCaptcha() {
+            const msgEl = document.getElementById('captcha-message');
+            const btn = document.getElementById('captcha-verify-btn');
+
+            if (captchaPassed) {
+                goToScreen('terms');
+                return;
+            }
+
+            captchaAttempts++;
+
+            if (captchaAttempts === 1) {
+                msgEl.className = "text-sm font-semibold text-red-700";
+                msgEl.textContent = "Troppo lenta, sembri davvero un bradipo";
+                renderCaptchaGrid();
+            } else if (captchaAttempts === 2) {
+                msgEl.className = "text-sm font-semibold text-red-700";
+                msgEl.textContent = "Hai sbagliato tutto, riprova dormigliona";
+                renderCaptchaGrid();
+            } else {
+                captchaPassed = true;
+                msgEl.className = "text-sm font-semibold text-emerald-700";
+                msgEl.textContent = "Vabbè dai, ti faccio passare per pietà";
+                btn.textContent = "Continua";
+                setTimeout(() => {
+                    if (captchaPassed && document.getElementById('screen-captcha').classList.contains('active')) {
+                        goToScreen('terms');
+                    }
+                }, 1400);
+            }
+        }
+
+        // ==========================================
+        // LOGICA TERMINI E CONDIZIONI
+        // ==========================================
+        let firstTermTrollDone = false;
+
+        function initTerms() {
+            firstTermTrollDone = false;
+            document.getElementById('term-1').checked = false;
+            document.getElementById('term-2').checked = false;
+            document.getElementById('term-3').checked = false;
+            document.getElementById('term-4').checked = false;
+            document.getElementById('term-3-wrapper').classList.add('hidden');
+            document.getElementById('term-3-wrapper').classList.remove('flex');
+            document.getElementById('term-4-wrapper').classList.add('hidden');
+            document.getElementById('term-4-wrapper').classList.remove('flex');
+            document.getElementById('terms-message').textContent = "";
+        }
+
+        function handleFirstTermClick(checkbox) {
+            const msgEl = document.getElementById('terms-message');
+            if (!firstTermTrollDone && checkbox.checked) {
+                firstTermTrollDone = true;
+                checkbox.checked = false;
+                msgEl.textContent = "Sicura? Pensaci bene... ok ri-clicca";
+            } else if (checkbox.checked) {
+                msgEl.textContent = "";
+            }
+        }
+
+        function handleSecondTermClick(checkbox) {
+            const term3Wrapper = document.getElementById('term-3-wrapper');
+            const term3 = document.getElementById('term-3');
+            const term4Wrapper = document.getElementById('term-4-wrapper');
+            const term4 = document.getElementById('term-4');
+
+            if (checkbox.checked) {
+                term3Wrapper.classList.remove('hidden');
+                term3Wrapper.classList.add('flex');
+            } else {
+                term3.checked = false;
+                term3Wrapper.classList.add('hidden');
+                term3Wrapper.classList.remove('flex');
+                term4.checked = false;
+                term4Wrapper.classList.add('hidden');
+                term4Wrapper.classList.remove('flex');
+            }
+            updateTermsMessage();
+        }
+
+        function handleThirdTermClick(checkbox) {
+            const term4Wrapper = document.getElementById('term-4-wrapper');
+            const term4 = document.getElementById('term-4');
+
+            if (checkbox.checked) {
+                term4Wrapper.classList.remove('hidden');
+                term4Wrapper.classList.add('flex');
+            } else {
+                term4.checked = false;
+                term4Wrapper.classList.add('hidden');
+                term4Wrapper.classList.remove('flex');
+            }
+            updateTermsMessage();
+        }
+
+        function updateTermsMessage() {
+            const t1 = document.getElementById('term-1').checked;
+            const t2 = document.getElementById('term-2').checked;
+            const t3 = document.getElementById('term-3').checked;
+            const t4 = document.getElementById('term-4').checked;
+            if (t1 && t2 && t3 && t4) {
+                document.getElementById('terms-message').textContent = "";
+            }
+        }
+
+        function acceptTerms() {
+            const t1 = document.getElementById('term-1').checked;
+            const t2 = document.getElementById('term-2').checked;
+            const t3 = document.getElementById('term-3').checked;
+            const t4 = document.getElementById('term-4').checked;
+            const msgEl = document.getElementById('terms-message');
+
+            if (!t1 || !t2 || !t3 || !t4) {
+                msgEl.textContent = "Devi accettare tutto, non fare la furba";
+                return;
+            }
+
+            msgEl.textContent = "";
+            goToScreen(3);
+        }
+
+        // ==========================================
+        // LOGICA GIOCO ANELLO CHE SCAPPA
+        // ==========================================
+        let canCatchRing = false;
+        let ringTimer = null;
+        const insults = [
+            "volevi",
+            "non ce la puoi proprio fare",
+            "lenta eh",
+            "manco vicino",
+            "sei più lenta di un bradipo",
+            "riprova campione",
+            "eh invece no"
+        ];
+        let lastInsultIndex = -1;
+
+        function startRingGame() {
+            canCatchRing = false;
+            const ring = document.getElementById('runaway-ring');
+            const insultEl = document.getElementById('ring-insult');
+            insultEl.textContent = "";
+
+            // Posizione iniziale centrata
+            ring.style.left = "50%";
+            ring.style.top = "50%";
+            ring.style.transform = "translate(-50%, -50%)";
+
+            // Dopo 10 secondi esatti si lascia prendere silenziosamente
+            clearTimeout(ringTimer);
+            ringTimer = setTimeout(() => {
+                canCatchRing = true;
+            }, 10000);
+
+            // Eventi per far scappare l'anello sia da mouse che da touch
+            ring.onmouseenter = moveRingAway;
+            ring.ontouchstart = function(e) {
+                if (!canCatchRing) {
+                    e.preventDefault();
+                    moveRingAway();
+                } else {
+                    goToScreen(4);
+                }
+            };
+            ring.onclick = function() {
+                if (!canCatchRing) {
+                    moveRingAway();
+                } else {
+                    goToScreen(4);
+                }
+            };
+        }
+
+        function moveRingAway() {
+            if (canCatchRing) return;
+
+            const ring = document.getElementById('runaway-ring');
+            const container = document.getElementById('screen-3');
+            const insultEl = document.getElementById('ring-insult');
+
+            const maxW = container.clientWidth - 130;
+            const maxH = container.clientHeight - 140;
+
+            const randX = Math.max(20, Math.floor(Math.random() * maxW));
+            const randY = Math.max(100, Math.floor(Math.random() * maxH));
+
+            ring.style.transform = "none";
+            ring.style.left = `${randX}px`;
+            ring.style.top = `${randY}px`;
+
+            // Sceglie un insulto diverso dal precedente
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * insults.length);
+            } while (idx === lastInsultIndex);
+            lastInsultIndex = idx;
+
+            insultEl.textContent = insults[idx];
+        }
+
+        // ==========================================
+        // LOGICA PULSANTE "NON CLICCARE"
+        // ==========================================
+        let dontClickCount = 0;
+
+        function handleDontClick() {
+            dontClickCount++;
+            if (dontClickCount === 1) {
+                goToScreen('warning');
+            } else {
+                // Secondo click: rimanda diretto a YouTube a Never Gonna Give You Up
+                window.location.href = "https://youtube.com/watch?v=dQw4w9WgXcQ";
+            }
+        }
+
+        // ==========================================
+        // ANIMAZIONE CORIANDOLI CANVAS
+        // ==========================================
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+            const pieces = [];
+            const numPieces = 160;
+
+            for (let i = 0; i < numPieces; i++) {
+                pieces.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    w: Math.random() * 10 + 6,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 18,
+                    vy: (Math.random() - 0.7) * 18 - 4,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 12,
+                    gravity: 0.35
+                });
+            }
+
+            let animationId;
+            function update() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let activePieces = 0;
+
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.rotation += p.rotationSpeed;
+
+                    if (p.y < canvas.height + 50) {
+                        activePieces++;
+                    }
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (activePieces > 0) {
+                    animationId = requestAnimationFrame(update);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    cancelAnimationFrame(animationId);
+                }
+            }
+            update();
+        }
+
+        // Adattamento canvas al ridimensionamento finestra
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
